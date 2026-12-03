@@ -11,9 +11,15 @@ url_valida() {
   printf '%s' "$1" | grep -Eq '^https://[A-Za-z0-9.-]+$'
 }
 
+extrair_url() {
+  # Aceita valores colados como link Markdown "[https://x.supabase.co](https://x.supabase.co)".
+  achada=$(printf '%s' "$1" | grep -Eo 'https://[A-Za-z0-9.-]+' | head -n 1)
+  if [ -n "$achada" ]; then printf '%s' "$achada"; else limpar "$1"; fi
+}
+
 URL=""
 for candidata in "$SUPABASE_URL" "$NEXT_PUBLIC_SUPABASE_URL"; do
-  c=$(limpar "$candidata")
+  c=$(extrair_url "$candidata")
   if [ -n "$c" ] && url_valida "$c"; then URL="$c"; break; fi
   if [ -n "$c" ]; then echo "AVISO: ignorando URL do Supabase inválida (deve ser https://xxxx.supabase.co)."; fi
 done
